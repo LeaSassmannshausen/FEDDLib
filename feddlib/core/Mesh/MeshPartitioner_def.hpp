@@ -601,14 +601,13 @@ void MeshPartitioner<SC,LO,GO,NO>::setEdgesToSurfaces(int meshNumber){
     ElementsPtr_Type elements = meshUnstr->getElementsC();
     ElementsPtr_Type edgeElements = meshUnstr->getSurfaceEdgeElements();
     
-    /* First, we convert the surface edge elements to a 2D array so we can use std::find.*/
-    // Can we use/implement find for Elements_Type?
-    vec2D_int_Type edgeElements_vec( edgeElements->numberElements() );
+    /* First, we store the surface edge elements in a map (sorted node list -> edge index), so we can search them quickly.*/
+    SurfaceIndexMap_Type edgeElements_map;
     vec_int_Type edgeElementsFlag_vec( edgeElements->numberElements() );
-    for (int i=0; i<edgeElements_vec.size(); i++){
+    for (int i=0; i<edgeElementsFlag_vec.size(); i++){
         vec_int_Type edge = edgeElements->getElement(i).getVectorNodeListNonConst();
         std::sort( edge.begin(), edge.end() );
-        edgeElements_vec.at(i)  = edge;
+        edgeElements_map.insert( {edge, i} ); // If an edge appears twice, the first index is kept
         edgeElementsFlag_vec.at(i) = edgeElements->getElement(i).getFlag();
     }
     
@@ -623,7 +622,7 @@ void MeshPartitioner<SC,LO,GO,NO>::setEdgesToSurfaces(int meshNumber){
         }
         if (elementEdgeSurfaceCounter >= meshUnstr->getEdgeElementOrder()){
             //We want to find all surfaces of element i and set the surfaces to the element
-            findAndSetSurfaceEdges( edgeElements_vec,  edgeElementsFlag_vec, elements->getElement(i), localEdgeIDPermutation,  mapRepeated );
+            findAndSetSurfaceEdges( edgeElements_map,  edgeElementsFlag_vec, elements->getElement(i), localEdgeIDPermutation,  mapRepeated );
         }
     }
     if (verbose)
@@ -651,11 +650,9 @@ void MeshPartitioner<SC,LO,GO,NO>::setSurfacesToElements(int meshNumber){
     int volumeID = meshUnstr->volumeID_;
     ElementsPtr_Type surfaceElements = meshUnstr->getSurfaceElements();
     
-    /* First, we convert the surface Elements to a 2D array so we can use std::find.
-     and partition it at the same time. We use a simple linear partition. This is done to reduce
-     times spend for std::find. The result is then communicated. We therefore use the unpartitoned elements*/
-    // Can we use/implement find for Elements_Type?
-    
+    /* First, we store the surface elements in a map (sorted node list -> surface index), so we can search them quickly.
+     We keep the unsorted node lists as well, to maintain the original orientation of the surfaces. We use the unpartitoned elements.*/
+
     int size = this->comm_->getSize();
     
     LO numSurfaceEl = surfaceElements->numberElements();// / size;
@@ -673,7 +670,7 @@ void MeshPartitioner<SC,LO,GO,NO>::setSurfacesToElements(int meshNumber){
     }*/
 
     vec2D_int_Type surfElements_vec( numSurfaceEl );
-    vec2D_int_Type surfElements_vec_sorted( numSurfaceEl );
+    SurfaceIndexMap_Type surfElements_map;
 
     vec_int_Type surfElementsFlag_vec( numSurfaceEl );
     vec_GO_Type offsetVec(size);
@@ -682,8 +679,8 @@ void MeshPartitioner<SC,LO,GO,NO>::setSurfacesToElements(int meshNumber){
     for (int i=0; i<surfElements_vec.size(); i++){
         vec_int_Type surface = surfaceElements->getElement(i ).getVectorNodeListNonConst(); // surfaceElements->getElement(i + offset).getVectorNodeListNonConst();
         surfElements_vec.at(i)  = surface;
-        std::sort( surface.begin(), surface.end() ); // We need to maintain a consistent numbering in the surface elements, so we use a sorted and unsorted vector
-        surfElements_vec_sorted.at(i) = surface;
+        std::sort( surface.begin(), surface.end() ); // We need to maintain a consistent numbering in the surface elements, so we use a sorted map and unsorted vector
+        surfElements_map.insert( {surface, i} ); // If a surface appears twice, the first index is kept
         surfElementsFlag_vec.at(i) = surfaceElements->getElement(i).getFlag(); // surfaceElements->getElement(i + offset).getFlag();
 
     }
@@ -704,7 +701,7 @@ void MeshPartitioner<SC,LO,GO,NO>::setSurfacesToElements(int meshNumber){
         if (elementSurfaceCounter >= surfaceElOrder){
             FEDD_TIMER_START(findSurfacesTimer," : MeshPartitioner : Find and Set Surfaces");
             //We want to find all surfaces of element i and set the surfaces to the element
-            this->findAndSetSurfacesPartitioned( surfElements_vec_sorted,  surfElements_vec, surfElementsFlag_vec, elementsMesh->getElement(i), localSurfaceIDPermutation, offsetVec, i );
+            this->findAndSetSurfacesPartitioned( surfElements_map,  surfElements_vec, surfElementsFlag_vec, elementsMesh->getElement(i), localSurfaceIDPermutation, offsetVec, i );
         }
     }
     
@@ -715,10 +712,10 @@ void MeshPartitioner<SC,LO,GO,NO>::setSurfacesToElements(int meshNumber){
 /// Function that sets edges (2D) or surfaces(3D) to the corresponding element. It determines for the specific element 'element' if it has a surface with a non
 /// volumeflag that can be set as subelement 
 template <class SC, class LO, class GO, class NO>
-void MeshPartitioner<SC,LO,GO,NO>::findAndSetSurfacesPartitioned( vec2D_int_Type& surfElements_vec, vec2D_int_Type& surfElements_vec_unsorted, vec_int_Type& surfElementsFlag_vec, FiniteElement& element, vec2D_int_Type& permutation , vec_GO_Type& linearSurfacePartitionOffset, int globalElID ){
+void MeshPartitioner<SC,LO,GO,NO>::findAndSetSurfacesPartitioned( SurfaceIndexMap_Type& surfElements_map, vec2D_int_Type& surfElements_vec_unsorted, vec_int_Type& surfElementsFlag_vec, FiniteElement& element, vec2D_int_Type& permutation , vec_GO_Type& linearSurfacePartitionOffset, int globalElID ){
     
     // In general we look through the different permutations the input element 'element' can have and if they correspond to a surface. 
-	// The mesh's surface elements 'surfElements_vec' are then used to determine the corresponding surface
+	// The mesh's surface elements 'surfElements_map' are then used to determine the corresponding surface
 	// If found, the nodes are then used to build the subelement and the corresponding surfElementFlag is set.  
 	// The Ids are global at this point, as the values are not distributed yet.
 
@@ -740,8 +737,8 @@ void MeshPartitioner<SC,LO,GO,NO>::findAndSetSurfacesPartitioned( vec2D_int_Type
                 tmpSurface[1] = id2Glob;
             }
             
-            loc = searchInSurfaces( surfElements_vec, tmpSurface );
-            
+            loc = searchInSurfaces( surfElements_map, tmpSurface );
+
             Teuchos::gatherAll<int,int>( *this->comm_, 1, &loc, locAll.size(), &locAll[0] );
 
             int surfaceRank = -1;
@@ -776,7 +773,7 @@ void MeshPartitioner<SC,LO,GO,NO>::findAndSetSurfacesPartitioned( vec2D_int_Type
             
             vec_int_Type tmpSurface = {id1Glob , id2Glob , id3Glob};
             sort( tmpSurface.begin(), tmpSurface.end() );
-            loc = searchInSurfaces( surfElements_vec, tmpSurface );
+            loc = searchInSurfaces( surfElements_map, tmpSurface );
             /*Teuchos::gatherAll<int,int>( *this->comm_, 1, &loc, locAll.size(), &locAll[0] );
             
             int surfaceRank = -1;
@@ -928,7 +925,7 @@ void MeshPartitioner<SC,LO,GO,NO>::setLocalSurfaceEdgeIndices( vec2D_int_Type &l
 }
 
 template <class SC, class LO, class GO, class NO>
-void MeshPartitioner<SC,LO,GO,NO>::findAndSetSurfaceEdges( vec2D_int_Type& edgeElements_vec, vec_int_Type& edgeElementsFlag_vec, FiniteElement& element, vec2D_int_Type& permutation, MapConstPtr_Type mapRepeated){
+void MeshPartitioner<SC,LO,GO,NO>::findAndSetSurfaceEdges( SurfaceIndexMap_Type& edgeElements_map, vec_int_Type& edgeElementsFlag_vec, FiniteElement& element, vec2D_int_Type& permutation, MapConstPtr_Type mapRepeated){
     
     int loc, id1Glob, id2Glob;
     if (dim_ == 3){
@@ -941,7 +938,7 @@ void MeshPartitioner<SC,LO,GO,NO>::findAndSetSurfaceEdges( vec2D_int_Type& edgeE
             else
                 tmpEdge = {id2Glob , id1Glob};
             
-            loc = searchInSurfaces( edgeElements_vec, tmpEdge );
+            loc = searchInSurfaces( edgeElements_map, tmpEdge );
             
             if (loc>-1) {
                 
@@ -979,15 +976,15 @@ void MeshPartitioner<SC,LO,GO,NO>::findAndSetSurfaceEdges( vec2D_int_Type& edgeE
 }
 
 template <class SC, class LO, class GO, class NO>
-int MeshPartitioner<SC,LO,GO,NO>::searchInSurfaces( vec2D_int_Type& surfaces, vec_int_Type searchSurface){
-    
+int MeshPartitioner<SC,LO,GO,NO>::searchInSurfaces( const SurfaceIndexMap_Type& surfaces, const vec_int_Type& searchSurface){
+
     int loc = -1;
-    
-    vec2D_int_Type::iterator it = find(surfaces.begin(),surfaces.end(), searchSurface);
-    
+
+    typename SurfaceIndexMap_Type::const_iterator it = surfaces.find( searchSurface );
+
     if (it!=surfaces.end())
-        loc = distance(surfaces.begin(),it);
-    
+        loc = it->second;
+
     return loc;
 }
  

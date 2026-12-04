@@ -15,6 +15,8 @@
 #include "feddlib/core/General/DefaultTypeDefs.hpp"
 #include "feddlib/core/FE/Domain.hpp"
 
+#include <map>
+
 /*!
  Definition of MeshPartitioner
  
@@ -65,7 +67,10 @@ public:
     typedef Teuchos::RCP<EdgeElements_Type> EdgeElementsPtr_Type;
 
     typedef std::vector<idx_t> vec_idx_Type; //Metis
-    
+
+    /// Maps the sorted node list of a surface (or edge) to its index in the surface (or edge) list. Used for fast searching.
+    typedef std::map<vec_int_Type,int> SurfaceIndexMap_Type;
+
     MeshPartitioner();
 
     MeshPartitioner( DomainPtrArray_Type domains, ParameterListPtr_Type pL, std::string feType, int dimension );
@@ -118,7 +123,7 @@ public:
 	/*! 
 		\brief Finding the surfaces corresponding to a specfic element and then setting subelements
 	*/
-    void findAndSetSurfacesPartitioned( vec2D_int_Type& surfElements_vec,vec2D_int_Type& surfElements_vec_unsorted, vec_int_Type& surfElementsFlag_vec, FiniteElement& element, vec2D_int_Type& permutation, vec_GO_Type& linearSurfacePartitionOffset, int globalElID);
+    void findAndSetSurfacesPartitioned( SurfaceIndexMap_Type& surfElements_map, vec2D_int_Type& surfElements_vec_unsorted, vec_int_Type& surfElementsFlag_vec, FiniteElement& element, vec2D_int_Type& permutation, vec_GO_Type& linearSurfacePartitionOffset, int globalElID);
 
 	/*! 
 		\brief Setting local IDs to the edges in 3D case with respect to the local numbering of elements
@@ -128,12 +133,12 @@ public:
 	/*! 
 		\brief Only relevant in 3D. Finding the edges corresponding to the specfic element and then setting as subsubelement.
 	*/
-    void findAndSetSurfaceEdges( vec2D_int_Type& edgeElements_vec, vec_int_Type& edgeElementsFlag_vec, FiniteElement& element, vec2D_int_Type& permutation, MapConstPtr_Type mapRepeated);
+    void findAndSetSurfaceEdges( SurfaceIndexMap_Type& edgeElements_map, vec_int_Type& edgeElementsFlag_vec, FiniteElement& element, vec2D_int_Type& permutation, MapConstPtr_Type mapRepeated);
     
 	/*! 
-		\brief Searching on particular surface in a surface list.
+		\brief Searching one particular surface in a surface map. The node list of searchSurface must be sorted. Returns the index of the surface in the surface list or -1 if it was not found.
 	*/
-    int searchInSurfaces( vec2D_int_Type& surfaces, vec_int_Type searchSurface);
+    int searchInSurfaces( const SurfaceIndexMap_Type& surfaces, const vec_int_Type& searchSurface);
     
     void setLocalSurfaceIndices(vec2D_int_Type &localSurfaceIndices, int surfaceElementOrder );
     /* ###################################################################### */
