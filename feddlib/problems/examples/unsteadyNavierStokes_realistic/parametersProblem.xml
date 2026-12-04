@@ -1,0 +1,64 @@
+<!-- Unsteady Navier-Stokes on a realistic, unstructured geometry.
+     Density, viscosity, boundary flags, the inflow waveform and the outlet RCR values
+     come from the metadata file (default simulation_metadata.txt, see README.md). -->
+<ParameterList name="unsteady Navier-Stokes realistic">
+    <ParameterList name="Parameter">
+        <Parameter name="Dimension" type="int" value="3"/>
+        <!-- Only unstructured meshes are supported. -->
+        <Parameter name="Mesh Type" type="string" value="unstructured"/>
+        <Parameter name="Discretization Velocity" type="string" value="P2"/>
+        <Parameter name="Discretization Pressure" type="string" value="P1"/>
+
+        <!-- Compute: solve the inflow-profile Poisson problem, store it in
+             <Inflow Profile File>.h5 (+ ParaView output) and stop.
+             Read: read the stored profile and simulate.
+             Compute and Run: compute, store, read back and simulate.
+             The stored profile belongs to one mesh and velocity discretization;
+             it can be read with any number of MPI ranks. -->
+        <Parameter name="Inflow Profile Mode" type="string" value="Compute and Run"/>
+        <Parameter name="Inflow Profile File" type="string" value="inflowProfile"/>
+
+        <!-- Half-cosine ramp of the inflow waveform from zero, in seconds (0: no ramp).
+             The flow starts at rest while the waveform starts at a nonzero flow rate. -->
+        <Parameter name="Inflow ramp time" type="double" value="0.05"/>
+
+        <!-- Explicit: outlet pressures P = P_distal + R*Q use Q of the solution at the
+             start of the time step. Iterative: Q of the current nonlinear iterate
+             (use it if large resistances make the explicit coupling oscillate). -->
+        <!-- false: outlets are do-nothing (zero traction) boundaries; the RCR values are not used. -->
+        <Parameter name="Resistance Outlets" type="bool" value="false"/>
+        <Parameter name="Resistance Coupling" type="string" value="Explicit"/>
+        <!-- Per time step: inlet flow rates, outlet flow rates and pressures. -->
+        <Parameter name="Flow Rate Output" type="string" value="flowRates.txt"/>
+
+        <Parameter name="relNonLinTol" type="double" value="1.e-6"/>
+        <Parameter name="Criterion" type="string" value="Residual"/>
+        <Parameter name="MaxNonLinIts" type="int" value="15"/>
+        <Parameter name="Cancel MaxNonLinIts" type="bool" value="true"/>
+        <Parameter name="Symmetric gradient" type="bool" value="false"/>
+    </ParameterList>
+    <ParameterList name="Mesh Partitioner">
+        <Parameter name="Mesh 1 Name" type="string" value="fluid.mesh"/>
+        <Parameter name="Contiguous" type="bool" value="true"/>
+        <Parameter name="Build Edge List" type="bool" value="true"/>
+        <Parameter name="Build Surface List" type="bool" value="true"/>
+    </ParameterList>
+    <ParameterList name="General">
+        <Parameter name="Mpi Ranks Coarse" type="int" value="0"/>
+        <Parameter name="Linearization" type="string" value="NOX"/> <!-- FixedPoint, Newton, NOX -->
+        <Parameter name="Preconditioner Method" type="string" value="Monolithic"/>
+        <Parameter name="ParaViewExport" type="bool" value="true"/>
+        <Parameter name="Export Data" type="bool" value="true"/>
+    </ParameterList>
+    <ParameterList name="Timestepping Parameter">
+        <Parameter name="Class" type="string" value="Multistep"/>
+        <Parameter name="BDF" type="int" value="2"/>
+        <Parameter name="Timestepping type" type="string" value="non-adaptive"/>
+        <!-- Metadata: time step 0.00033, inflow period 0.66 -->
+        <Parameter name="dt" type="double" value="0.00033"/>
+        <Parameter name="Final time" type="double" value="0.66"/>
+    </ParameterList>
+    <ParameterList name="Exporter">
+        <Parameter name="Export every X timesteps" type="int" value="1"/>
+    </ParameterList>
+</ParameterList>
