@@ -40,7 +40,7 @@ all inlets.
 
 | Mode              | Action                                                        |
 |-------------------|---------------------------------------------------------------|
-| `Compute`         | solve, store `<Inflow Profile File>.h5` (+ ParaView), stop     |
+| `Compute`         | solve, store `<Inflow Profile File>.h5` (+ ParaView `<Inflow Profile File>_paraview`), stop |
 | `Read`            | read the stored profile and simulate                          |
 | `Compute and Run` | solve, store, read back and simulate                          |
 
@@ -82,5 +82,5 @@ mpirun -np 8 ./problems_unsteadyNavierStokes_realistic.exe
 ```
 
 `parametersPrec.xml` is set up for 3D (`DofsPerNode1 = 3`); use 2 in 2D. Output:
-ParaView velocity/pressure, `inflowProfile` (profile), node flags, and
+ParaView velocity/pressure, `inflowProfile_paraview` (profile), node flags, and
 `flowRates.txt` (outlet flow rates and pressures per time step).

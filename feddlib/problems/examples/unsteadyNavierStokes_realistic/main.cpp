@@ -645,8 +645,9 @@ int main(int argc, char *argv[]) {
                 exporter.writeVariablesHDF5("solution", solutionLaplace);
                 exporter.closeExporter();
 
+                // The ParaView exporter writes its own <name>.h5 file. We use a different name, otherwise it overwrites the stored profile.
                 Teuchos::RCP<ExporterParaView<SC,LO,GO,NO> > exPara(new ExporterParaView<SC,LO,GO,NO>());
-                exPara->setup(profileFile, domainVelocity->getMesh(), feTypeV);
+                exPara->setup(profileFile + "_paraview", domainVelocity->getMesh(), feTypeV);
                 exPara->addVariable(solutionLaplace, "s", "Scalar", 1, domainVelocity->getMapUnique());
                 exPara->save(0.0);
                 exPara->closeExporter();

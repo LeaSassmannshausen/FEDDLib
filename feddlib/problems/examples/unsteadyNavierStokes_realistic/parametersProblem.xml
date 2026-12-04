@@ -10,7 +10,7 @@
         <Parameter name="Discretization Pressure" type="string" value="P1"/>
 
         <!-- Compute: solve the inflow-profile Poisson problem, store it in
-             <Inflow Profile File>.h5 (+ ParaView output) and stop.
+             <Inflow Profile File>.h5 (+ ParaView output <Inflow Profile File>_paraview) and stop.
              Read: read the stored profile and simulate.
              Compute and Run: compute, store, read back and simulate.
              The stored profile belongs to one mesh and velocity discretization;
