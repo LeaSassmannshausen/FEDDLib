@@ -73,7 +73,7 @@ u_rep_()
 
     timeSteppingTool_ = Teuchos::rcp(new TimeSteppingTools(timeSteppingParameters, this->comm_));
 
-    postProcessingnames_.resize(11);
+    postProcessingnames_.resize(17);
     postProcessingnames_ = {"vonMisesStress", "SCirc","SAxial","SRadial","W","a11","a12","a13","a21","a22","a23","Strech1","Strech2","nC1","nC2","nD1","nD2"};
 
 }
