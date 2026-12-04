@@ -25,7 +25,6 @@
 #include "feddlib/problems/specific/Geometry.hpp"
 #include "feddlib/problems/specific/FSI.hpp"
 #include "feddlib/problems/specific/FSCI.hpp"
-#include "feddlib/problems/specific/FSCI.hpp"
 #include "feddlib/problems/Solver/PrecOpFaCSI.hpp"
 #include "feddlib/problems/Solver/PrecBlock2x2.hpp"
 
@@ -39,6 +38,10 @@
  */
 
 namespace FEDD {
+// FSCI can reach this header while its own declaration is still being parsed.
+template <class SC, class LO, class GO, class NO>
+class FSCI;
+
 template <class SC,class LO,class GO,class NO>
 Preconditioner<SC,LO,GO,NO>::Preconditioner(Problem_Type* problem):
 thyraPrec_(),

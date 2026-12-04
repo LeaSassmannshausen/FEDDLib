@@ -1,6 +1,8 @@
 #ifndef HDF5IMPORT_DEF_hpp
 #define HDF5IMPORT_DEF_hpp
 
+#include "HDF5Toolbox.hpp"
+
 /*!
  Importing a HDF5 file
 

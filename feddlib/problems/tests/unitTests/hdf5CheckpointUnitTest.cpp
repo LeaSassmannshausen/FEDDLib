@@ -1,6 +1,7 @@
 #include "feddlib/core/Checkpointing/CheckpointMetadata.hpp"
 #include "feddlib/core/General/HDF5Export.hpp"
 #include "feddlib/core/General/HDF5Import.hpp"
+#include "feddlib/core/General/HDF5Toolbox.hpp"
 #include <Tpetra_Core.hpp>
 #include <Teuchos_TimeMonitor.hpp>
 #include <Teuchos_Array.hpp>
