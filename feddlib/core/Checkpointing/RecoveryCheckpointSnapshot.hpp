@@ -59,7 +59,7 @@ public:
     void addManifest(const Teuchos::ParameterList& schema, const Teuchos::ParameterList* clock = nullptr) {
         xml_[manifestName(schema, time_)] = atTime(schema, time_, clock);
     }
-    long long stepNumber() const { return xml_.begin()->second.get<long long>("Step number"); }
+    long long stepNumber() const { return xml_.begin()->second.template get<long long>("Step number"); }
     void addScalarWriter(const std::string& filename, std::function<void(const std::string&)> writer) {
         scalars_[filename] = std::move(writer);
     }
@@ -71,15 +71,15 @@ public:
             const auto& required = manifest.second.sublist("Required datasets");
             for (auto it = required.begin(); it != required.end(); ++it) {
                 const auto& item = required.sublist(required.name(it));
-                const auto filename = item.get<std::string>("File");
+                const auto filename = item.template get<std::string>("File");
                 const auto file = vectors_.find(filename.substr(0, filename.size() - 3));
-                if (file == vectors_.end() || !file->second.count(item.get<std::string>("Key")))
-                    throw std::logic_error("Incomplete recovery snapshot: " + filename + "/" + item.get<std::string>("Key"));
+                if (file == vectors_.end() || !file->second.count(item.template get<std::string>("Key")))
+                    throw std::logic_error("Incomplete recovery snapshot: " + filename + "/" + item.template get<std::string>("Key"));
             }
             if (manifest.second.isSublist("Required scalar state")) {
                 const auto& requiredScalars = manifest.second.sublist("Required scalar state");
                 for (auto it = requiredScalars.begin(); it != requiredScalars.end(); ++it)
-                    if (!scalars_.count(requiredScalars.get<std::string>(requiredScalars.name(it))))
+                    if (!scalars_.count(requiredScalars.template get<std::string>(requiredScalars.name(it))))
                         throw std::logic_error("Incomplete recovery scalar history");
             }
         }
@@ -102,11 +102,11 @@ public:
                 const auto& required = entry.second.sublist("Required datasets");
                 for (auto it = required.begin(); it != required.end(); ++it) {
                     const auto& item = required.sublist(required.name(it));
-                    H5Handle h5(H5Fopen(joinPath(directory, item.get<std::string>("File")).c_str(),
+                    H5Handle h5(H5Fopen(joinPath(directory, item.template get<std::string>("File")).c_str(),
                                        H5F_ACC_RDONLY, H5P_DEFAULT), H5Fclose);
                     if (h5 < 0) throw std::runtime_error("Cannot inspect recovery checkpoint");
-                    validateVectorDataset(h5, item.get<std::string>("Key"),
-                                          std::stoull(item.get<std::string>("Global DOFs")));
+                    validateVectorDataset(h5, item.template get<std::string>("Key"),
+                                          std::stoull(item.template get<std::string>("Global DOFs")));
                 }
             }
             Teuchos::ParameterList complete;
