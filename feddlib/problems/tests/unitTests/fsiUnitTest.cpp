@@ -115,10 +115,15 @@ int main(int argc, char* argv[])
     fluidP2->setReferenceConfiguration();
     fluidP1->setReferenceConfiguration();
 
-    RCP<SmallMatrix<int>> timeBlocks = rcp(new SmallMatrix<int>(4));
+    // GI includes mesh displacement as the fifth coupled unknown. Its
+    // derivatives contribute to the fluid momentum and continuity equations.
+    const bool geometryExplicit = parameters->sublist("Parameter").get("Geometry Explicit", true);
+    RCP<SmallMatrix<int>> timeBlocks = rcp(new SmallMatrix<int>(geometryExplicit ? 4 : 5));
     (*timeBlocks)[0][0] = 1;
     (*timeBlocks)[0][1] = 1;
     (*timeBlocks)[2][2] = 1;
+    if (!geometryExplicit)
+        (*timeBlocks)[0][4] = (*timeBlocks)[1][4] = 1;
     FSI_Type fsi(fluidP2, discType, fluidP1, "P1", solidP2, discType,
                  interfaceDomain, discType, fluidP2, discType,
                  fluidParameters, solidParameters, parameters, geometryParameters, timeBlocks);

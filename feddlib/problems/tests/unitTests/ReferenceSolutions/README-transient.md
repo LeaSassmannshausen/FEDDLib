@@ -10,17 +10,19 @@ missing or changed references cannot be replaced automatically by the test.
 | `fsiUnitTest` | 0.01 | Fluid velocity (P2), pressure (P1), solid displacement (P2) | 4 |
 | `unsteadyNonLinElasticityUnitTest` | 0.02 | Solid displacement, velocity and acceleration (P1) | 4 and 6 |
 
-The FSI case uses the Turek fluid/solid `h004` meshes, explicit geometry and
-FaCSI. Its independent inputs are the six `unitTests/parameters_FSI_*.xml` files.
+The FSI case uses the Turek fluid/solid `h004` meshes, geometry-implicit (GI)
+coupling and FaCSI. Mesh displacement is the fifth unknown in the coupled
+Newton system. Its independent inputs are the six `unitTests/parameters_FSI_*.xml` files.
 It takes four steps with `dt = 0.0025`, stops at `0.01` and compares the primary
 fields. The Newton relative residual tolerance and the coupled and geometry
 linear solver tolerances are all `1e-10`.
 
-The three FSI reference fields were regenerated on 2026-12-08 on Linux x86_64
-with Intel oneAPI DPC++/C++ 2026.2.0 and Intel MPI 2021.19, using the
-current six `parameters_FSI_*.xml` files and four MPI ranks. A separate
-comparison run reproduced all three generated fields with zero error.
-Solver settings and comparison thresholds were unchanged.
+The three FSI reference fields were regenerated for geometry-implicit coupling
+on 2026-12-08 on Linux x86_64 with Intel oneAPI DPC++/C++ 2026.2.0 and
+Intel MPI 2021.19, using the current six `parameters_FSI_*.xml` files and four
+MPI ranks. A separate comparison run reproduced all three generated fields
+with zero error. Solver tolerances and comparison thresholds were unchanged.
+The reference filenames are unchanged; they now contain the GI solution.
 
 The elasticity case uses `square_h02.mesh`, P1 elements, Saint Venant-Kirchhoff material
 with Poisson ratio `0.48`,

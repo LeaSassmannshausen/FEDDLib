@@ -15,8 +15,8 @@
         <Parameter name="MeanVelocity" type="double" value="2.0"/>
         <!-- Enable the coupled fluid-structure formulation. -->
         <Parameter name="FSI" type="bool" value="true"/>
-        <!-- Update ALE geometry explicitly rather than solving it as an implicit coupled block. -->
-        <Parameter name="Geometry Explicit" type="bool" value="true"/>
+        <!-- Solve ALE mesh displacement implicitly in the coupled Newton system. -->
+        <Parameter name="Geometry Explicit" type="bool" value="false"/>
         <!-- Relative nonlinear convergence tolerance; kept tight for the reference comparisons. -->
         <Parameter name="relNonLinTol" type="double" value="1e-10"/>
         <!-- Maximum permitted nonlinear updates in each solve. -->
