@@ -16,6 +16,12 @@ It takes four steps with `dt = 0.0025`, stops at `0.01` and compares the primary
 fields. The Newton relative residual tolerance and the coupled and geometry
 linear solver tolerances are all `1e-10`.
 
+The three FSI reference fields were regenerated on 2026-12-08 on Linux x86_64
+with Intel oneAPI DPC++/C++ 2026.2.0 and Intel MPI 2021.19, using the
+current six `parameters_FSI_*.xml` files and four MPI ranks. A separate
+comparison run reproduced all three generated fields with zero error.
+Solver settings and comparison thresholds were unchanged.
+
 The elasticity case uses `square_h02.mesh`, P1 elements, Saint Venant-Kirchhoff material
 with Poisson ratio `0.48`,
 a clamped left edge and a constant right-edge surface load, as in
