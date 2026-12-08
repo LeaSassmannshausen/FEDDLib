@@ -12,7 +12,7 @@
                         <Parameter name="Maximum Iterations" type="int" value="1000"/>
                         <Parameter name="Num Blocks" type="int" value="1000"/>
                         <Parameter name="Block Size" type="int" value="1"/>
-                        <Parameter name="Flexible Gmres" type="bool" value="false"/>
+                        <Parameter name="Flexible Gmres" type="bool" value="true"/>
                         <Parameter name="Orthogonalization" type="string" value="DGKS"/>
                         <Parameter name="Output Frequency" type="int" value="1"/>
                         <!--<Parameter name="Verbosity" type="int" value="1"/>-->
@@ -35,7 +35,7 @@
             <ParameterList name="Newton">
                 <Parameter name="Forcing Term Method" type="string" value="Constant"/> <!-- Constant, Type 1, Type 2-->
                 <ParameterList name="Linear Solver">
-                    <Parameter name="Tolerance" type="double" value="1e-10"/>
+                    <Parameter name="Tolerance" type="double" value="1e-12"/>
                 </ParameterList>
             </ParameterList>
         </ParameterList>

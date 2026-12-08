@@ -22,15 +22,21 @@
         <!-- Use the nonlinear residual to measure convergence. -->
         <Parameter name="Criterion" type="string" value="Residual"/>
             <!-- Relative nonlinear convergence tolerance; kept tight for the reference comparisons. -->
-         <Parameter name="relNonLinTol" type="double" value="1.0e-10"/>
+         <Parameter name="relNonLinTol" type="double" value="1.0e-12"/>
          <!-- Absolute nonlinear convergence tolerance; kept tight for the reference comparisons. -->
-        <Parameter name="absNonLinTol" type="double" value="1.0e-10"/>
+        <Parameter name="absNonLinTol" type="double" value="1.0e-12"/>
         <!-- Relative nonlinear update tolerance; kept tight for the reference comparisons. -->
-        <Parameter name="updateTol" type="double" value="1.0e-10"/>
+        <Parameter name="updateTol" type="double" value="1.0e-12"/>
         <!-- Combination of convergence criteria. -->
         <Parameter name="Combo" type="string" value="AND"/>
         <!-- Use the weighted root-mean-square norm for convergence testing. -->
         <Parameter name="Use WRMS" type="bool" value="true"/>
+        <!-- The initial ramp residual is small; use an absolute residual test
+             with WRMS instead of requiring a relative reduction below roundoff. -->
+        <Parameter name="Use rel tol" type="bool" value="false"/>
+        <Parameter name="Use abs tol" type="bool" value="true"/>
+        <!-- Do not produce reference data after an unsuccessful NOX solve. -->
+        <Parameter name="Cancel MaxNonLinIts" type="bool" value="true"/>
 
     </ParameterList>
     <!-- Solid constitutive properties, copied into the structure problem. -->

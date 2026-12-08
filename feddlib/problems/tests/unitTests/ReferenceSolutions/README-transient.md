@@ -14,18 +14,24 @@ The FSI case uses the Turek fluid/solid `h004` meshes, geometry-implicit (GI)
 coupling and FaCSI. Mesh displacement is the fifth unknown in the coupled
 Newton system. Its independent inputs are the six `unitTests/parameters_FSI_*.xml` files.
 It takes four steps with `dt = 0.0025`, stops at `0.01` and compares the primary
-fields. NOX uses line-search Newton with an AND combination of the relative
-residual test (`1e-10`) and WRMS test (relative and absolute weights `1e-10`).
-The standalone absolute-residual and update tests are not enabled. The NOX
-constant forcing tolerance is `1e-10`, overriding the Belos default `1e-8`
-during Newton solves. The geometry linear solver tolerance remains `1e-10`.
+fields. NOX uses line-search Newton with an AND combination of its absolute
+residual test (`1e-12`) and WRMS test (relative and absolute weights `1e-12`).
+The absolute test uses NOX's default scaled Euclidean norm, `||F||_2 / sqrt(N)`.
+The relative-residual and standalone update tests are disabled: the small initial
+ramp residual otherwise demands a reduction below the observed numerical floor.
+An unsuccessful NOX solve aborts the test instead of allowing reference export.
+The coupled solver uses flexible GMRES with a NOX constant forcing tolerance of
+`1e-12`, overriding the Belos default `1e-8` during Newton solves. Flexible GMRES
+avoids the loss-of-accuracy reports observed with standard GMRES at this tolerance.
+The geometry linear solver tolerance remains `1e-10`.
 
 The three FSI reference fields were regenerated for geometry-implicit coupling
 and NOX on 2026-12-08 on Linux x86_64 with Intel oneAPI DPC++/C++ 2026.2.0
 and Intel MPI 2021.19, using the current six `parameters_FSI_*.xml` files and
-four MPI ranks. All four timesteps converged in three nonlinear iterations.
-A separate comparison run reproduced all three generated fields with zero
-error. Comparison thresholds and reference filenames are unchanged.
+four MPI ranks. The four timesteps converged in 3, 4, 4 and 4 nonlinear iterations,
+with no linear-solver nonconvergence or loss-of-accuracy reports. A separate
+comparison run reproduced all three generated fields with zero error.
+Comparison thresholds and reference filenames are unchanged.
 
 The elasticity case uses `square_h02.mesh`, P1 elements, Saint Venant-Kirchhoff material
 with Poisson ratio `0.48`,
