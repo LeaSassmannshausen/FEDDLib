@@ -17,12 +17,21 @@
         <Parameter name="FSI" type="bool" value="true"/>
         <!-- Solve ALE mesh displacement implicitly in the coupled Newton system. -->
         <Parameter name="Geometry Explicit" type="bool" value="false"/>
-        <!-- Relative nonlinear convergence tolerance; kept tight for the reference comparisons. -->
-        <Parameter name="relNonLinTol" type="double" value="1e-10"/>
         <!-- Maximum permitted nonlinear updates in each solve. -->
         <Parameter name="MaxNonLinIts" type="int" value="10"/>
         <!-- Use the nonlinear residual to measure convergence. -->
         <Parameter name="Criterion" type="string" value="Residual"/>
+            <!-- Relative nonlinear convergence tolerance; kept tight for the reference comparisons. -->
+         <Parameter name="relNonLinTol" type="double" value="1.0e-10"/>
+         <!-- Absolute nonlinear convergence tolerance; kept tight for the reference comparisons. -->
+        <Parameter name="absNonLinTol" type="double" value="1.0e-10"/>
+        <!-- Relative nonlinear update tolerance; kept tight for the reference comparisons. -->
+        <Parameter name="updateTol" type="double" value="1.0e-10"/>
+        <!-- Combination of convergence criteria. -->
+        <Parameter name="Combo" type="string" value="AND"/>
+        <!-- Use the weighted root-mean-square norm for convergence testing. -->
+        <Parameter name="Use WRMS" type="bool" value="true"/>
+
     </ParameterList>
     <!-- Solid constitutive properties, copied into the structure problem. -->
     <ParameterList name="Parameter Solid">
@@ -81,7 +90,7 @@
         <!-- Apply the solid subproblem preconditioner within FaCSI. -->
         <Parameter name="Use Solid Preconditioner" type="bool" value="true"/>
         <!-- Newton linearization for the nonlinear system. -->
-        <Parameter name="Linearization" type="string" value="Newton"/>
+        <Parameter name="Linearization" type="string" value="NOX"/>
         <!-- Enable flow-rate diagnostic files; disabled for this reference test. -->
         <Parameter name="Export Flow Rate" type="bool" value="false"/>
     </ParameterList>

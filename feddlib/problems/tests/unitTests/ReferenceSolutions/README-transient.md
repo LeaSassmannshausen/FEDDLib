@@ -14,15 +14,18 @@ The FSI case uses the Turek fluid/solid `h004` meshes, geometry-implicit (GI)
 coupling and FaCSI. Mesh displacement is the fifth unknown in the coupled
 Newton system. Its independent inputs are the six `unitTests/parameters_FSI_*.xml` files.
 It takes four steps with `dt = 0.0025`, stops at `0.01` and compares the primary
-fields. The Newton relative residual tolerance and the coupled and geometry
-linear solver tolerances are all `1e-10`.
+fields. NOX uses line-search Newton with an AND combination of the relative
+residual test (`1e-10`) and WRMS test (relative and absolute weights `1e-10`).
+The standalone absolute-residual and update tests are not enabled. The NOX
+constant forcing tolerance is `1e-10`, overriding the Belos default `1e-8`
+during Newton solves. The geometry linear solver tolerance remains `1e-10`.
 
 The three FSI reference fields were regenerated for geometry-implicit coupling
-on 2026-12-08 on Linux x86_64 with Intel oneAPI DPC++/C++ 2026.2.0 and
-Intel MPI 2021.19, using the current six `parameters_FSI_*.xml` files and four
-MPI ranks. A separate comparison run reproduced all three generated fields
-with zero error. Solver tolerances and comparison thresholds were unchanged.
-The reference filenames are unchanged; they now contain the GI solution.
+and NOX on 2026-12-08 on Linux x86_64 with Intel oneAPI DPC++/C++ 2026.2.0
+and Intel MPI 2021.19, using the current six `parameters_FSI_*.xml` files and
+four MPI ranks. All four timesteps converged in three nonlinear iterations.
+A separate comparison run reproduced all three generated fields with zero
+error. Comparison thresholds and reference filenames are unchanged.
 
 The elasticity case uses `square_h02.mesh`, P1 elements, Saint Venant-Kirchhoff material
 with Poisson ratio `0.48`,
