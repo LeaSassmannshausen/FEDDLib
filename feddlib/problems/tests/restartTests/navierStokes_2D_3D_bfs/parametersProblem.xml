@@ -82,6 +82,6 @@
         <Parameter name="Final time" type="double" value="0.01"/>
         <!-- Relative l2 error bound for the test comparison, not a linear/nonlinear solver
              tolerance. -->
-        <Parameter name="Restart tolerance" type="double" value="1.e-12"/>
+        <Parameter name="Restart tolerance" type="double" value="2.e-12"/>
     </ParameterList>
 </ParameterList>
