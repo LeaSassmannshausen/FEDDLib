@@ -14,9 +14,16 @@ tribits_copy_files_to_binary_dir(mesh_outputHistoryUnitTest
     DEST_DIR ${CMAKE_CURRENT_BINARY_DIR} DEST_FILES outputHistory-square.mesh
     EXEDEPS outputHistoryUnitTest)
 
+# Parameter diagnostics must not insert rank-local defaults into live solver inputs.
+tribits_add_executable(problemInfoUnitTest SOURCES problemInfoUnitTest.cpp)
+tribits_add_test(problemInfoUnitTest NAME tests_unitTests_problemInfo NUM_MPI_PROCS 2 TIMEOUT 60)
+
 # Keep the FSI reference-test inputs independent of the restart tests.
 tribits_add_executable(fsiUnitTest SOURCES fsiUnitTest.cpp)
-tribits_add_test(fsiUnitTest NAME tests_unitTests_fsi_2D_P2P1 NUM_MPI_PROCS 4)
+# Both rank counts read the same four-rank reference to detect partition dependence.
+foreach(mpi_procs 4 5)
+    tribits_add_test(fsiUnitTest NAME tests_unitTests_fsi_2D_P2P1 NUM_MPI_PROCS ${mpi_procs})
+endforeach()
 
 SET(fsi_reference_inputs
     parameters_FSI_Problem.xml parameters_FSI_PrecFluidMono.xml parameters_FSI_PrecStructure.xml
@@ -453,6 +460,7 @@ feddlib_set_test_runtimes(
     DEFAULT Low
     MEDIUM
         ${PACKAGE_NAME}_tests_unitTests_fsi_2D_P2P1_MPI_4
+        ${PACKAGE_NAME}_tests_unitTests_fsi_2D_P2P1_MPI_5
         ${PACKAGE_NAME}_tests_unitTests_unsteadyNonLinElasticity_2D_P1_6cores_MPI_6
         ${PACKAGE_NAME}_tests_unitTests_laplace_3D_P2_MPI_8
         ${PACKAGE_NAME}_tests_unitTests_GNF_2D_P2_MPI_4

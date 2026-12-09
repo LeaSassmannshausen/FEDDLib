@@ -750,6 +750,10 @@ namespace FEDD
         bool verbose(comm_->getRank() == 0);
         if (verbose)
         {
+            // get(name, default) inserts missing entries. Diagnostic output is
+            // rank-local and must never change the configuration used to assemble.
+            ParameterListPtr_Type printedParameters =
+                Teuchos::rcp(new Teuchos::ParameterList(*parameterList_));
             std::cout << "#####################################" << std::endl;        
             if(name != "empty")
                 std::cout << " ### " << name << " Problem Information ###" << std::endl;
@@ -763,14 +767,14 @@ namespace FEDD
             }
             if(full)
                 std::cout << " ####################################" << std::endl;
-            ParameterListPtr_Type parameterlist = sublist(parameterList_, "Parameter");
+            ParameterListPtr_Type parameterlist = sublist(printedParameters, "Parameter");
             std::cout << " ### Parameter Information ###" << std::endl;
             if(parameterlist->get("Mesh Type", "???") != "???"){
             std::cout << " ### Mesh Type: " << parameterlist->get("Mesh Type", "???") << std::endl;
                 if(parameterlist->get("Mesh Type", "???") == "structured" || parameterlist->get("Mesh Type", "???") == "structured_bfs" )
                     std::cout << " ### H/h= " << parameterlist->get("H/h", 0) << std::endl;
                 else 
-                    std::cout << " ### Mesh File Name 1: " << parameterList_->sublist("Mesh Partitioner").get("Mesh 1 Name", "???") << std::endl;
+                    std::cout << " ### Mesh File Name 1: " << printedParameters->sublist("Mesh Partitioner").get("Mesh 1 Name", "???") << std::endl;
             }
 
             // Geometry Problem
@@ -819,11 +823,11 @@ namespace FEDD
             std::cout << "####################################" << std::endl;
             // ch 15.04.19: Hier ggf. unterscheiden zwischen Monolithic und Teko bzw. anderen Block-Precs.
             if(full){
-                ParameterListPtr_Type pListThyraPrec = sublist(parameterList_, "ThyraPreconditioner");
+                ParameterListPtr_Type pListThyraPrec = sublist(printedParameters, "ThyraPreconditioner");
                 std::cout << " ### Preconditioner Information ###" << std::endl;
-                std::cout << "  ## Type: " << parameterList_->sublist("General").get("Preconditioner Method", "Monolithic") << std::endl;
+                std::cout << "  ## Type: " << printedParameters->sublist("General").get("Preconditioner Method", "Monolithic") << std::endl;
 
-                if (!pListThyraPrec->get("Preconditioner Type", "FROSch").compare("FROSch") && parameterList_->sublist("General").get("Preconditioner Method", "Monolithic") == "Monolithic")
+                if (!pListThyraPrec->get("Preconditioner Type", "FROSch").compare("FROSch") && printedParameters->sublist("General").get("Preconditioner Method", "Monolithic") == "Monolithic")
                 {
                     std::cout << "  ## Variant: " << pListThyraPrec->sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
                     std::cout << "  ## Overlap: "
@@ -835,36 +839,36 @@ namespace FEDD
                             << pListThyraPrec->sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "GDSWCoarseOperator") << std::endl;
 
                     if(pListThyraPrec->sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "GDSWCoarseOperator") == "IPOUHarmonicCoarseOperator"){
-                        for (int i = 0; i < this->parameterList_->get("Number of blocks", 2); i++)
+                        for (int i = 0; i < printedParameters->get("Number of blocks", 2); i++)
                         {
                             std::cout << "   # IPOU Block "<< std::to_string(i + 1) <<":  " << pListThyraPrec->sublist("Preconditioner Types").sublist("FROSch").sublist("IPOUHarmonicCoarseOperator").sublist("Blocks").sublist(std::to_string(i + 1)).sublist("InterfacePartitionOfUnity").get("Type","NOTFOUND") << std::endl;
                         }
                     }
                         
                 }
-                else if (!parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("Teko")){
-                    std::cout << "  ### Block Preconditioner Type: " << parameterList_->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").get("Inverse Type","SIMPLE") << std::endl;
-                    std::cout << "  ### Velocity Preconditioner:   " << parameterList_->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").sublist("Inverse Factory Library").sublist("FROSch-Velocity").get("CoarseOperator Type","GDSW#") << std::endl;
-                    std::cout << "  ### Pressure Preconditioner:   " << parameterList_->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").sublist("Inverse Factory Library").sublist("FROSch-Pressure").get("CoarseOperator Type","GDSW#") << std::endl;
+                else if (!printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("Teko")){
+                    std::cout << "  ### Block Preconditioner Type: " << printedParameters->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").get("Inverse Type","SIMPLE") << std::endl;
+                    std::cout << "  ### Velocity Preconditioner:   " << printedParameters->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").sublist("Inverse Factory Library").sublist("FROSch-Velocity").get("CoarseOperator Type","GDSW#") << std::endl;
+                    std::cout << "  ### Pressure Preconditioner:   " << printedParameters->sublist("Teko Parameters").sublist("Preconditioner Types").sublist("Teko").sublist("Inverse Factory Library").sublist("FROSch-Pressure").get("CoarseOperator Type","GDSW#") << std::endl;
 
                 }
-                else if (!parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("Diagonal") ||
-                    !parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("Triangular") ||
-                    !parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("PCD") ||
-                    !parameterList_->sublist("General").get("Preconditioner Method", "Monolithic").compare("LSC"))
+                else if (!printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("Diagonal") ||
+                    !printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("Triangular") ||
+                    !printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("PCD") ||
+                    !printedParameters->sublist("General").get("Preconditioner Method", "Monolithic").compare("LSC"))
                 {
-                    // ParameterListPtr_Type pListThyraPrecBlock = sublist(parameterList_, "Block Preconditioner");
+                    // ParameterListPtr_Type pListThyraPrecBlock = sublist(printedParameters, "Block Preconditioner");
 
-                    std::cout << "  ### Block Preconditioner Type: " << parameterList_->sublist("General").get("Preconditioner Method", "Monolithic") << std::endl;
-                    std::cout << "   ## Velocity Preconditioner:   " << parameterList_->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "Nada") << std::endl;
-                    std::cout << "    # Variant: " << parameterList_->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
+                    std::cout << "  ### Block Preconditioner Type: " << printedParameters->sublist("General").get("Preconditioner Method", "Monolithic") << std::endl;
+                    std::cout << "   ## Velocity Preconditioner:   " << printedParameters->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "Nada") << std::endl;
+                    std::cout << "    # Variant: " << printedParameters->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
                     std::cout << "    # Overlap: "
-                            << parameterList_->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("Overlap", 0) << std::endl;
+                            << printedParameters->sublist("Velocity preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("Overlap", 0) << std::endl;
                 
-                    std::cout << "   ## Schur Complement Preconditioner: " << parameterList_->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "Nada") << std::endl;
-                    std::cout << "    # Variant: " << parameterList_->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
+                    std::cout << "   ## Schur Complement Preconditioner: " << printedParameters->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("CoarseOperator Type", "Nada") << std::endl;
+                    std::cout << "    # Variant: " << printedParameters->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("FROSch Preconditioner Type", "TwoLevelBlockPreconditioner") << std::endl;
                     std::cout << "    # Overlap: "
-                            << parameterList_->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("Overlap", 0) << std::endl;
+                            << printedParameters->sublist("Schur complement preconditioner").sublist("ThyraPreconditioner").sublist("Preconditioner Types").sublist("FROSch").get("Overlap", 0) << std::endl;
                 }
                 else
                 {

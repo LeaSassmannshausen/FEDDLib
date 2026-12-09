@@ -7,7 +7,7 @@ missing or changed references cannot be replaced automatically by the test.
 
 | Case | Comparison time | Fields | CTest ranks |
 | --- | --- | --- | --- |
-| `fsiUnitTest` | 0.01 | Fluid velocity (P2), pressure (P1), solid displacement (P2) | 4 |
+| `fsiUnitTest` | 0.01 | Fluid velocity (P2), pressure (P1), solid displacement (P2) | 4 and 5 |
 | `unsteadyNonLinElasticityUnitTest` | 0.02 | Solid displacement, velocity and acceleration (P1) | 4 and 6 |
 
 The FSI case uses the Turek fluid/solid `h004` meshes, geometry-implicit (GI)
@@ -25,13 +25,20 @@ The coupled solver uses flexible GMRES with a NOX constant forcing tolerance of
 avoids the loss-of-accuracy reports observed with standard GMRES at this tolerance.
 The geometry linear solver tolerance remains `1e-10`.
 
-The three FSI reference fields were regenerated for geometry-implicit coupling
-and NOX on 2026-12-08 on Linux x86_64 with Intel oneAPI DPC++/C++ 2026.2.0
-and Intel MPI 2021.19, using the current six `parameters_FSI_*.xml` files and
-four MPI ranks. The four timesteps converged in 3, 4, 4 and 4 nonlinear iterations,
-with no linear-solver nonconvergence or loss-of-accuracy reports. A separate
-comparison run reproduced all three generated fields with zero error.
-Comparison thresholds and reference filenames are unchanged.
+The three FSI reference fields were regenerated after fixing `Problem::infoParameter()`
+to print from a copy of the input list. Previously, diagnostic reads inserted zero
+geometry defaults on rank 0 only, while other ranks used `Distance Laplace = 0.03`
+and `Coefficient Laplace = 1000`. The ALE operator therefore depended on the
+partition. All ranks now use the assembly defaults consistently; no tolerance
+relaxation or separate rank-specific reference files are needed.
+
+The current GI/NOX references were generated on four MPI ranks on Linux x86_64
+with Intel oneAPI DPC++/C++ 2026.2.0 and Intel MPI 2021.17, using the current six
+`parameters_FSI_*.xml` files. A separate five-rank run passed against the same
+reference files, with maximum relative field error `5.3e-14`. Comparison
+thresholds and reference filenames are unchanged. The registered FSI tests cover
+both rank counts. `problemInfoUnitTest` additionally checks on two ranks that
+both short and full diagnostic output preserve the live configuration.
 
 The elasticity case uses `square_h02.mesh`, P1 elements, Saint Venant-Kirchhoff material
 with Poisson ratio `0.48`,
@@ -52,6 +59,7 @@ No restart simulation is performed.
 Every field must have a finite, nonzero norm. Each comparison requires both
 relative l2 error at most `1e-12` and absolute infinity error at most
 `1e-11 + 1e-12 * ||reference||_infinity`.
+The four-rank FSI reference is also used for the five-rank test.
 The four-rank elasticity reference is also used for the six-rank test.
 
 Initial validation: all three registered tests pass. Four-rank comparisons
