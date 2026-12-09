@@ -290,8 +290,11 @@ void NavierStokesAssFE<SC,LO,GO,NO>::reAssemble(std::string type) const {
 template<class SC,class LO,class GO,class NO>
 void NavierStokesAssFE<SC,LO,GO,NO>::calculateNonLinResidualVec(std::string type, double time) const{
     
-	//this->reAssemble("FixedPoint");
     this->reAssemble("Rhs");
+    // The transient FixedPoint solver combines the spatial matrix with the mass matrix.
+    if (this->coeff_.size() != 0 &&
+        this->parameterList_->sublist("General").get("Linearization", "FixedPoint") == "FixedPoint")
+        this->reAssemble("FixedPoint");
 
     // We need to additionally add the residual component for the stabilization block, as it is not part of the AssembleFE routines and calculated externally here.
     if(this->getDomain(0)->getFEType() == "P1"){
