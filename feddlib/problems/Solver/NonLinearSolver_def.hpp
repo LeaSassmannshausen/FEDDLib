@@ -2,6 +2,7 @@
 #define NONLINEARSOLVER_DEF_hpp
 
 #include <cmath>
+#include <stdexcept>
 
 /*!
  Definition of NonLinearSolver
@@ -46,7 +47,12 @@ void NonLinearSolver<SC,LO,GO,NO>::solve(NonLinearProblem_Type &problem,vec_dbl_
     else if(!type_.compare("NOX")){
 #ifdef FEDD_HAVE_NOX
         solveNOX(problem,valuesForExport);
+#else
+        throw std::invalid_argument("Steady nonlinear solver method 'NOX' requires NOX support.");
 #endif
+    }
+    else {
+        throw std::invalid_argument("Unsupported steady nonlinear solver method: " + type_);
     }
 
 }

@@ -121,7 +121,7 @@
         <Parameter name="Only Diagonal" type="bool" value="false"/>
 
         
-        <Parameter name="Linearization" type="string" value="NOX"/> <!-- FixedPoint, Newton, Extrapolation-->
+        <Parameter name="Linearization" type="string" value="NOX"/> <!-- FixedPoint, Newton-->
     </ParameterList>
     <ParameterList name="Timestepping Parameter">
         

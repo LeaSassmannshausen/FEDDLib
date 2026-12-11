@@ -739,7 +739,7 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
     {
         problemCoeffFSI[4][2] = 1.0; // C4
         problemCoeffFSI[4][4] = 1.0; // H (Geometrie)
-        std::string linearization = this->parameterList_->sublist("General").get("Linearization","Extrapolation");
+        std::string linearization = this->parameterList_->sublist("General").get("Linearization","Newton");
         if(linearization == "Newton" || linearization == "NOX")
         {
             problemCoeffFSI[0][4] = 1.0; // Shape-Derivatives Velocity
@@ -812,7 +812,7 @@ void DAESolverInTime<SC,LO,GO,NO>::advanceInTimeFSI()
         fsi->problemTimeFluid_->updateTime(timeSteppingTool_->currentTime());
         fsi->problemTimeStructure_->updateTime(timeSteppingTool_->currentTime());
 
-        std::string linearization = this->parameterList_->sublist("General").get("Linearization","Extrapolation");
+        std::string linearization = this->parameterList_->sublist("General").get("Linearization","Newton");
 
         // Ist noetig, falls wir extrapolieren, damit wir
         // immer die korrekten previousSolution_ haben.

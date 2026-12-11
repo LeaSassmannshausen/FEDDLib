@@ -56,7 +56,7 @@
     
     <ParameterList name="General">
         <Parameter name="Mpi Ranks Coarse"		                type="int"      value="0"/>
-        <Parameter name="Linearization"                         type="string"   value="NOX"/> <!-- FixedPoint, Newton, Extrapolation-->
+        <Parameter name="Linearization"                         type="string"   value="NOX"/> <!-- FixedPoint, Newton-->
         <Parameter name="ParaViewExport"                        type="bool"   	value="true"/>
         <Parameter name="Preconditioner Method"                 type="string"   value="Monolithic"/><!-- Monolithic, Tri, Diag, TriBFBT, DiagBFBT-->
     </ParameterList>
